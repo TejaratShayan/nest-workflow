@@ -1,0 +1,53 @@
+# Nest Infra Workflow
+
+Private NestJS workflow engine for reusable applications. Local development only; no registry is configured. Package name: `@nest-infra/workflow`.
+
+## Development
+
+```sh
+npm install
+npm run build
+npm test
+npm pack
+```
+
+The package includes the original compiler, executor and resolver, plus the NestJS logger, AsyncLocalStorage step scope, generic pinned Prisma transaction manager and outbox adapter.
+
+## NestJS integration
+
+Register the transaction and outbox providers using the existing application infrastructure:
+
+```ts
+WorkflowModule.register({
+  imports: [DatabaseModule, OutboxModule],
+  providers: [
+    {
+      provide: WORKFLOW_TRANSACTION_MANAGER,
+      useFactory: (pool: AppPinnedPool) =>
+        new PrismaWorkflowTransactionManager(pool, transactionContext),
+      inject: [AppPinnedPool],
+    },
+    {
+      provide: WORKFLOW_OUTBOX,
+      useFactory: (outbox: AppOutboxService) =>
+        new OutboxWorkflowAdapter(outbox),
+      inject: [AppOutboxService],
+    },
+  ],
+})
+```
+
+The host must provide its existing pinned pool and the same AsyncLocalStorage instance its repositories use. Do not substitute a callback transaction or a fake outbox. Default logger and step scope can be overridden by providers.
+
+Application-specific steps, workflow schemas, decisions, repositories and database migrations remain in the application. Before switching Gateway to the package, verify exception filters, correlation IDs, shared step context, nested transaction behavior, outbox and compensation parity. No application has been migrated yet.
+
+The package is intentionally private until a private package registry is configured. Remove the npm private flag only when private registry publication is set up.
+
+## Use cases
+
+AbstractUseCase<TInput, TResult> is exported from the package. The consumer can share transactionContext from @nest-infra/prisma-generator with its workflow transaction manager.
+
+
+## Distribution status
+
+This package is prepared for private source hosting. Registry publication and an open-source license require separate approval. The package scope is provisional.
