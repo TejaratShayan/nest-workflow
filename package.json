@@ -1,9 +1,8 @@
 {
   "name": "@nest-infra/workflow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reusable NestJS workflow engine with transactional execution",
-  "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
@@ -30,5 +29,17 @@
     "typescript": "6.0.3",
     "vite": "8.3.1",
     "vitest": "5.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TejaratShayan/nest-workflow.git"
+  },
+  "homepage": "https://github.com/TejaratShayan/nest-workflow#readme",
+  "bugs": {
+    "url": "https://github.com/TejaratShayan/nest-workflow/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }

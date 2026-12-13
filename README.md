@@ -56,3 +56,10 @@ This package is prepared for private source hosting. Registry publication and an
 ## Continuous integration
 
 GitHub Actions runs on pushes to main, pull requests targeting main, and manual dispatch. The workflow installs locked dependencies, type-checks, tests, builds and uploads the npm tarball as a seven-day artifact. It does not publish to any registry.
+
+
+## License and releases
+
+MIT (c) TejaratShayan. The npm package is configured for public publication. See [LICENSE](LICENSE).
+
+Publishing uses the publish.yml GitHub Actions workflow and npm Trusted Publishing (OIDC). Set up the npm organization and authorize this exact repository and workflow before publishing. If the registry requires initial interactive publication, build and test the package and publish it from an authorized npm account first. No npm write token is stored in this repository. Releases must use a tag matching the package version; the workflow may also be run manually from main. Do not republish an existing npm version.
