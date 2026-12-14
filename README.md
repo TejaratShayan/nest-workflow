@@ -4,7 +4,15 @@
 
 A reusable in-process workflow compiler and executor for NestJS, with ordered steps, transaction boundaries, controlled retries, compensation, and application-owned persistence/outbox adapters.
 
-**Version documented:** 0.1.2. See the [combined integration guide](https://github.com/TejaratShayan/nest-workflow/blob/main/docs/integration.md).
+**Version documented:** 0.1.3. See the [combined integration guide](https://github.com/TejaratShayan/nest-workflow/blob/main/docs/integration.md).
+
+
+## Documentation
+
+- [Complete Wiki](https://github.com/TejaratShayan/nest-workflow/wiki)
+- [Public API reference](https://github.com/TejaratShayan/nest-workflow/wiki/API-Index)
+- [Architecture and internals](https://github.com/TejaratShayan/nest-workflow/wiki/Deep-Dive)
+- [Implementation scenarios](https://github.com/TejaratShayan/nest-workflow/wiki/Implementation-Scenarios)
 
 ## Contents
 
@@ -21,7 +29,7 @@ A reusable in-process workflow compiler and executor for NestJS, with ordered st
 ## 1. Install
 
 ```bash
-npm install @nest-infra/workflow@0.1.2
+npm install @nest-infra/workflow@0.1.3
 ```
 
 Peer dependencies: NestJS common 11 or 12, reflect-metadata 0.2 and RxJS 7.8. The release was built and tested with Node 24.21 and NestJS 12. The workflow package does not provision a database, queue, worker, workflow-state store or dashboard.

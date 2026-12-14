@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Link the full GitHub Wiki, API reference, architecture and implementation scenarios from the npm README.
+- Documentation-only release; runtime code unchanged. The Wiki reference signatures describe the preceding runtime-identical version.
+
 ## 0.1.2
 
 ### Documentation and packaging

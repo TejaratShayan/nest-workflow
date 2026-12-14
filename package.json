@@ -1,6 +1,6 @@
 {
   "name": "@nest-infra/workflow",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Reusable NestJS workflow engine with transactional execution",
   "license": "MIT",
   "main": "dist/index.js",
