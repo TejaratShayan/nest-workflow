@@ -1,13 +1,16 @@
 {
   "name": "@nest-infra/workflow",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Reusable NestJS workflow engine with transactional execution",
   "license": "MIT",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "docs",
+    "examples"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -41,5 +44,15 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
-  }
+  },
+  "keywords": [
+    "nestjs",
+    "workflow",
+    "workflow-engine",
+    "transaction",
+    "saga",
+    "compensation",
+    "typescript"
+  ],
+  "author": "TejaratShayan"
 }
