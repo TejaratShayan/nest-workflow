@@ -144,6 +144,8 @@ export function isWorkflowPlan<TRequest, TState>(
   item: WorkflowStepOrPlan<TRequest, TState>,
 ): item is WorkflowPlan<TRequest, TState> {
   return (
+    typeof item === 'object' &&
+    item !== null &&
     'steps' in item &&
     Array.isArray((item as WorkflowPlan<TRequest, TState>).steps)
   );
@@ -151,12 +153,21 @@ export function isWorkflowPlan<TRequest, TState>(
 
 export function flattenSteps<TRequest, TState>(
   items: ReadonlyArray<WorkflowStepOrPlan<TRequest, TState>>,
+  visiting: Set<WorkflowPlan<TRequest, TState>> = new Set(),
 ): WorkflowStep<string, TRequest, TState>[] {
   const result: WorkflowStep<string, TRequest, TState>[] = [];
 
   for (const item of items) {
     if (isWorkflowPlan(item)) {
-      result.push(...flattenSteps(item.steps));
+      if (visiting.has(item)) {
+        throw new Error(`Circular workflow plan detected: "${item.key}"`);
+      }
+      visiting.add(item);
+      try {
+        result.push(...flattenSteps(item.steps, visiting));
+      } finally {
+        visiting.delete(item);
+      }
     } else {
       result.push(item);
     }

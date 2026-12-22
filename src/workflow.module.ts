@@ -12,7 +12,7 @@ import { AlsWorkflowStepScope } from './infrastructure/workflow-step-context';
 
 export interface WorkflowModuleOptions {
   imports?: ModuleMetadata['imports'];
-  providers: Provider[];
+  providers?: Provider[];
   global?: boolean;
 }
 
@@ -27,7 +27,7 @@ export class WorkflowModule {
         { provide: WORKFLOW_LOGGER, useClass: NestWorkflowLogger },
         { provide: WORKFLOW_STEP_SCOPE, useClass: AlsWorkflowStepScope },
         { provide: STEP_REGISTRY, useClass: StepRegistry },
-        ...options.providers,
+        ...(options.providers ?? []),
         { provide: WorkflowCompiler, useFactory: () => new WorkflowCompiler() },
         {
           provide: WorkflowExecutor,

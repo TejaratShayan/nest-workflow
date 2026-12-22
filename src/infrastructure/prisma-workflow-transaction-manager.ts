@@ -62,13 +62,33 @@ export class PrismaWorkflowTransactionManager<TClient extends TransactionClient,
       // Nested. Join the open transaction, or open a new one when a NoTransaction step committed
       // the previous one. Only the root commits.
       if (scope.open) {
+        if (
+          scope.leased &&
+          this.transactionContext.getStore() !== scope.leased.client
+        ) {
+          return this.transactionContext.run(scope.leased.client, fn);
+        }
         return fn();
+      }
+
+      if (scope.leased && scope.poisoned) {
+        this.pool.discard(scope.leased);
+        scope.leased = null;
+        scope.poisoned = false;
       }
 
       // The previous group's NoTransaction step gave the connection back. Take another one and
       // put it where the repositories look, for the rest of this scope.
       if (!scope.leased) {
         scope.leased = await this.pool.acquire();
+        scope.poisoned = false;
+        return this.transactionContext.run(scope.leased.client, async () => {
+          await this.begin(scope);
+          return fn();
+        });
+      }
+
+      if (this.transactionContext.getStore() !== scope.leased.client) {
         return this.transactionContext.run(scope.leased.client, async () => {
           await this.begin(scope);
           return fn();
@@ -145,7 +165,7 @@ export class PrismaWorkflowTransactionManager<TClient extends TransactionClient,
 
     const leased = scope.leased;
     if (!leased) {
-      return fn();
+      return this.transactionContext.run(undefined, fn);
     }
 
     scope.leased = null;
@@ -167,8 +187,8 @@ export class PrismaWorkflowTransactionManager<TClient extends TransactionClient,
 
   private async commit(scope: WorkflowTransactionScope<TLease>): Promise<void> {
     if (!scope.open) return;
-    await this.run(scope, 'COMMIT');
     scope.open = false;
+    await this.run(scope, 'COMMIT');
   }
 
   private async rollback(scope: WorkflowTransactionScope<TLease>): Promise<void> {

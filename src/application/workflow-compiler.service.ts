@@ -95,7 +95,7 @@ export class WorkflowCompiler {
 
     if (isExternal && !holdsNoTransaction) {
       const waiver = step.metadata.externalInTransaction;
-      if (!waiver || !waiver.reason.trim()) {
+      if (!waiver || typeof waiver.reason !== 'string' || !waiver.reason.trim()) {
         refuse(
           'an External step must use ExecutionBoundary.NoTransaction, or declare ' +
             'externalInTransaction: { reason } saying why holding the transaction across its ' +
@@ -118,11 +118,17 @@ export class WorkflowCompiler {
       if (!Number.isInteger(retry.maxAttempts) || retry.maxAttempts < 1) {
         refuse('retry.maxAttempts must be a whole number of at least 1');
       }
+      if (
+        retry.delayMs !== undefined &&
+        (!Number.isFinite(retry.delayMs) || retry.delayMs < 0)
+      ) {
+        refuse('retry.delayMs must be a finite non-negative number');
+      }
     }
 
     if (timeout) {
-      if (!(timeout.ms > 0)) {
-        refuse('timeout.ms must be greater than 0');
+      if (!Number.isFinite(timeout.ms) || timeout.ms <= 0) {
+        refuse('timeout.ms must be a finite number greater than 0');
       }
       if (isExternal || isWrite) {
         refuse(

@@ -63,7 +63,11 @@ export class WorkflowExecutor {
   ): Promise<TState> {
     const state = plan.createInitialState();
     const flat = flattenSteps(plan.steps);
-    const ordered = this.applyOverrides(plan.key, flat, overrides);
+    const { ordered, overrideMap } = this.applyOverrides(
+      plan.key,
+      flat,
+      overrides,
+    );
     const groups = this.splitIntoGroups(ordered);
 
     // Faghat step hayi ke group shan commit shode compensation mikhahand.
@@ -78,7 +82,7 @@ export class WorkflowExecutor {
 
         const runGroup = async (): Promise<void> => {
           for (const step of group) {
-            const override = this.getOverride(step.metadata.key, overrides);
+            const override = overrideMap.get(step.metadata.key);
 
             const result = await this.executeStep(
               plan.key,
@@ -282,7 +286,7 @@ export class WorkflowExecutor {
   ): Promise<void> {
     const timeoutMs = step.metadata.timeout?.ms;
 
-    if (!timeoutMs) {
+    if (!timeoutMs || timeoutMs <= 0) {
       await step.execute(input, state);
       return;
     }
@@ -365,18 +369,23 @@ export class WorkflowExecutor {
     workflowKey: string,
     steps: WorkflowStep<string, TRequest, TState>[],
     overrides?: FlowStepOverride[],
-  ): WorkflowStep<string, TRequest, TState>[] {
-    if (!overrides?.length) return steps;
+  ): {
+    ordered: WorkflowStep<string, TRequest, TState>[];
+    overrideMap: Map<string, FlowStepOverride>;
+  } {
+    const overrideMap = new Map<string, FlowStepOverride>();
+    if (!overrides?.length) return { ordered: steps, overrideMap };
 
     const stepMap = new Map(steps.map((step) => [step.metadata.key, step]));
-    const result: WorkflowStep<string, TRequest, TState>[] = [];
+    const ordered: WorkflowStep<string, TRequest, TState>[] = [];
 
     const sorted = [...overrides].sort((a, b) => a.stepOrder - b.stepOrder);
 
     for (const override of sorted) {
       const step = stepMap.get(override.stepKey);
       if (step) {
-        result.push(step);
+        ordered.push(step);
+        overrideMap.set(override.stepKey, override);
         stepMap.delete(override.stepKey);
       } else {
         this.logger.warn(
@@ -386,17 +395,10 @@ export class WorkflowExecutor {
     }
 
     for (const [, step] of stepMap) {
-      result.push(step);
+      ordered.push(step);
     }
 
-    return result;
-  }
-
-  private getOverride(
-    stepKey: string,
-    overrides?: FlowStepOverride[],
-  ): FlowStepOverride | undefined {
-    return overrides?.find((override) => override.stepKey === stepKey);
+    return { ordered, overrideMap };
   }
 
   private evaluateCondition<TRequest, TState>(
@@ -473,6 +475,13 @@ export class WorkflowExecutor {
     let current: unknown = root;
 
     for (const segment of segments) {
+      if (
+        segment === '__proto__' ||
+        segment === 'constructor' ||
+        segment === 'prototype'
+      ) {
+        return undefined;
+      }
       if (typeof current !== 'object' || current === null) {
         return undefined;
       }

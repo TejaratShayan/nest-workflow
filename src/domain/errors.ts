@@ -1,4 +1,4 @@
-import { HttpStatus } from '@nestjs/common';
+import { HttpException, HttpStatus } from '@nestjs/common';
 import { WorkflowBaseException, getWorkflowErrorResponse } from '../exceptions/workflow-base.exception';
 
 import {
@@ -95,9 +95,11 @@ export class StepExecutionException extends WorkflowException {
           ? response.devKey
           : WorkflowErrorCode.WF_1005,
       httpStatus:
-        isGatewayError && response?.statusCode
+        isGatewayError && typeof response?.statusCode === 'number'
           ? response.statusCode
-          : undefined,
+          : isGatewayError && cause instanceof HttpException
+            ? cause.getStatus()
+            : undefined,
       // Keep the field a validation step blamed, or the client cannot tell which input was wrong.
       propertyKey:
         isGatewayError && typeof response?.propertyKey === 'string'

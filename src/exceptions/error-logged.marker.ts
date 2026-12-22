@@ -8,25 +8,31 @@
  * and none is logged twice.
  */
 const LOGGED = Symbol.for('nest-infra.error-logged');
+const loggedNonExtensible = new WeakSet<object>();
 
 export function markErrorLogged(error: unknown): void {
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    Object.isExtensible(error)
-  ) {
+  if (typeof error !== 'object' || error === null) {
+    return;
+  }
+
+  if (Object.isExtensible(error)) {
     Object.defineProperty(error, LOGGED, {
       value: true,
       enumerable: false,
       configurable: true,
     });
+  } else {
+    loggedNonExtensible.add(error);
   }
 }
 
 export function isErrorLogged(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+
   return (
-    typeof error === 'object' &&
-    error !== null &&
-    (error as { [LOGGED]?: boolean })[LOGGED] === true
+    (error as { [LOGGED]?: boolean })[LOGGED] === true ||
+    loggedNonExtensible.has(error)
   );
 }
